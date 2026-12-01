@@ -1,4 +1,4 @@
-# Menu digital — Confeitaria Maias
+# Menu digital — Delícias da Mel
 
 Menu digital com cupcake 3D interativo (three.js r186): troca de sabor, tirar a forminha, chuva de granulado e pedido que se copia para a conversa.
 
