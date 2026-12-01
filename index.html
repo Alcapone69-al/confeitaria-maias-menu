@@ -51,15 +51,16 @@ nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px soli
 .chip{flex:none;font:600 15px "Josefin Sans",sans-serif;padding:11px 16px 9px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);
 background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
 .chip.on{background:var(--choc);color:#fff;border-color:var(--choc)}
-main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,48px) max(5vw,14px)}
+main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,48px) max(5vw,14px);min-height:70svh;scroll-margin-top:68px;touch-action:pan-y}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
-.sec{grid-column:1/-1;margin:22px 0 -4px;display:flex;align-items:baseline;gap:12px;scroll-margin-top:76px}
-.sec:first-child{margin-top:0}
+.pane[hidden]{display:none}
+.pane{animation:inR .35s cubic-bezier(.2,.8,.2,1)}.pane.back{animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+.sec{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
 .sec h2{margin:0;font-size:clamp(44px,8vw,58px);line-height:1}
 .sec span{color:var(--soft);font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 14px 30px -24px rgba(74,42,18,.5);
-  animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-timeline:view();animation-range:entry 0% entry 40%}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 14px 30px -24px rgba(74,42,18,.5)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.pager .btn{min-width:0}.pager span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card h3{margin:0;font-size:20px;font-weight:700;line-height:1.25}
 .card .desc{margin:4px 0 0;color:var(--soft);font-size:14px}
 .lbl{margin:14px 0 8px;font-size:13px;font-weight:700;color:var(--gold)}
@@ -81,11 +82,12 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,48px) max(5vw,14px)}
 .add.ok{background:#3f7a4a}
 .opt:focus-visible,.step button:focus-visible,.line button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .note{font-size:14px;color:var(--soft);margin:22px 0 0;text-align:center}
-.bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;max-width:640px;margin:auto;background:var(--choc);color:#fff;border-radius:20px;
-  padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);
-  transform:translateY(160%);transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
-.bar.show{transform:none}.bar.pulse{animation:pulse .45s}
-@keyframes pulse{40%{transform:scale(1.04)}}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--choc);color:#fff;border-radius:20px 20px 0 0;
+  padding:12px max(16px,calc((100vw - 640px)/2)) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;box-shadow:0 -10px 30px -18px rgba(0,0,0,.45);
+  transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.bar.show{transform:none}.bar.pulse .t{animation:pulse .45s}
+@keyframes pulse{40%{transform:scale(1.08)}}
+.bar .btn{background:#fff;color:var(--choc)}
 .bar .t{flex:1;line-height:1.25}.bar small{opacity:.8;font-size:14px}.bar strong{font-size:20px;font-variant-numeric:tabular-nums}
 .fly{position:fixed;z-index:40;width:16px;height:16px;border-radius:50%;background:var(--gold);pointer-events:none;box-shadow:0 0 0 4px rgba(224,166,74,.3)}
 .sheet{position:fixed;inset:0;z-index:30;visibility:hidden;transition:visibility 0s .35s}
@@ -107,7 +109,7 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,48px) max(5vw,14px)}
 footer{text-align:center;padding:32px 16px 16px;color:var(--soft);font-size:15px}
 footer .script{font-size:44px;display:block;line-height:1}
 @media(max-width:600px){.cat h2{font-size:40px}.hero{min-height:max(700px,100svh)}}
-@media(prefers-reduced-motion:reduce){.card{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.pane{animation:none}html{scroll-behavior:auto}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head>
@@ -193,8 +195,10 @@ const card=p=>`<article class="card" id="p${p.k}"><h3>${esc(p.n)}</h3>${p.d?`<p 
  <div class="foot"><div class="step"><button data-k="${p.k}" data-st="-1" aria-label="Menos">−</button><output id="q${p.k}">1</output><button data-k="${p.k}" data-st="1" aria-label="Mais">+</button></div>
  <button class="btn add" data-add="${p.k}">Adicionar · <span id="a${p.k}">${fmt(p.o[0][1])}</span></button></div></article>`;
 const grid=document.getElementById("grid");
-grid.innerHTML=CATS.map(c=>`<div class="sec" id="${c.id}"><h2 class="script">${c.n}</h2>${c.d?`<span>${c.d}</span>`:""}</div>${c.p.map(card).join("")}`).join("");
-document.getElementById("chips").innerHTML=CATS.map((c,k)=>`<a class="chip${k?"":" on"}" href="#${c.id}" data-c="${c.id}">${c.n}</a>`).join("");
+grid.className="";
+grid.innerHTML=CATS.map((c,i)=>`<section class="pane" data-c="${c.id}" aria-label="${c.n}"${i?" hidden":""}><div class="sec"><h2 class="script">${c.n}</h2>${c.d?`<span>${c.d}</span>`:""}</div><div class="grid">${c.p.map(card).join("")}</div>
+ <div class="pager">${i?`<button class="btn ghost sm" data-go="${i-1}">← <span>${CATS[i-1].n}</span></button>`:"<i></i>"}${i<CATS.length-1?`<button class="btn ghost sm" data-go="${i+1}"><span>${CATS[i+1].n}</span> →</button>`:""}</div></section>`).join("");
+document.getElementById("chips").innerHTML=CATS.map((c,k)=>`<a class="chip${k?"":" on"}" href="#${c.id}" data-i="${k}" role="tab" aria-selected="${!k}">${c.n}</a>`).join("");
 
 const price=p=>p.o[p.oi][1]==null?null:p.o[p.oi][1]*p.q;
 const upd=p=>{document.getElementById("q"+p.k).textContent=p.q;document.getElementById("a"+p.k).textContent=fmt(price(p))};
@@ -257,12 +261,27 @@ document.getElementById("cp").onclick=async()=>{if(!cart.length){msg.textContent
   catch(e){msg.textContent="Não foi possível copiar automaticamente:\n"+summary();msg.style.whiteSpace="pre-wrap"}};
 render();
 
-/* categorias: acompanha o scroll sem mexer na página */
-const secs=[...document.querySelectorAll(".sec")],chips=[...document.querySelectorAll(".chip")],cbar=document.getElementById("chips");let cur="";
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.target.id===cur)return;cur=e.target.id;
-  chips.forEach(c=>{const on=c.dataset.c===cur;c.classList.toggle("on",on);
-    if(on)cbar.scrollTo({left:c.offsetLeft-(cbar.clientWidth-c.offsetWidth)/2,behavior:"smooth"})})}),{rootMargin:"-30% 0px -65% 0px"});
-secs.forEach(s=>spy.observe(s));
+/* categorias como separadores: só a categoria escolhida aparece */
+const panes=[...document.querySelectorAll(".pane")],chips=[...document.querySelectorAll(".chip")],cbar=document.getElementById("chips"),menu=document.getElementById("menu"),nav=document.querySelector("nav");
+let curI=0;
+function show(i,fromUser){if(i<0||i>=CATS.length||i===curI)return;const back=i<curI;curI=i;
+  panes.forEach((p,j)=>{p.hidden=j!==i;p.classList.toggle("back",back&&j===i)});
+  const pn=panes[i];pn.style.animation="none";void pn.offsetWidth;pn.style.animation="";
+  chips.forEach((c,j)=>{c.classList.toggle("on",j===i);c.setAttribute("aria-selected",j===i);
+    if(j===i)cbar.scrollTo({left:c.offsetLeft-(cbar.clientWidth-c.offsetWidth)/2,behavior:"smooth"})});
+  try{history.replaceState(null,"","#"+CATS[i].id)}catch(e){}
+  if(fromUser){const top=menu.getBoundingClientRect().top+scrollY-nav.offsetHeight;if(scrollY>top)scrollTo({top,behavior:"smooth"})}}
+cbar.addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;e.preventDefault();show(+c.dataset.i,true);
+  if(menu.getBoundingClientRect().top>innerHeight*.6)menu.scrollIntoView({behavior:"smooth"})});
+grid.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(+g.dataset.go,true)});
+document.querySelector(".down").addEventListener("click",e=>{e.preventDefault();menu.scrollIntoView({behavior:"smooth"})});
+/* deslizar para o lado muda de categoria (só gesto claramente horizontal, fora dos botões) */
+let sx=null,sy=0;
+menu.addEventListener("touchstart",e=>{if(e.target.closest(".opts,.size"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+menu.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)show(curI+(dx<0?1:-1),true)},{passive:true});
+const fromHash=()=>{const i=CATS.findIndex(c=>"#"+c.id===location.hash);if(i>=0)show(i,false)};
+fromHash();addEventListener("hashchange",fromHash);
 }
 </script>
 
