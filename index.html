@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu Confeitaria Maias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: doce, acolhedor, elegante — uma confeitaria caseira com ar de boutique
+   IDEA: a caixa de pastelaria com etiqueta dourada; o menu abre-se como uma vitrine
+   PICTURE: um cupcake 3D a girar devagar, com granulado a flutuar à volta
+   COLOUR and TYPE: branco + chocolate + caramelo dourado da marca; Allura (script da marca) + Josefin Sans
+   LAYOUT: hero centrado com o cupcake, chips de categorias, cartões em grelha, barra de pedido em baixo */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf9,#1d130c);--card:light-dark(#ffffff,#271a10);--ink:light-dark(#3a230f,#f6e8d6);
+--soft:light-dark(#7b5a3a,#cdb193);--gold:light-dark(#9a6418,#e0a64a);--choc:light-dark(#4a2a12,#120b06);
+--line:light-dark(#ecdcc6,#3d2a1a);--blush:light-dark(#f7e7d4,#2f2015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Josefin Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.script{font-family:Allura,cursive;font-weight:400;color:var(--gold)}
+.hero{position:relative;min-height:max(660px,min(100svh,900px));display:flex;flex-direction:column;text-align:center;
+background:radial-gradient(120% 80% at 50% 30%,var(--blush),var(--bg) 70%);overflow:hidden}
+.stage{position:relative;flex:1;min-height:300px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hero-txt{position:relative;z-index:2;padding-top:clamp(24px,5vh,56px);pointer-events:none}
+.hero h1{margin:0;font-size:clamp(64px,13vw,132px);line-height:1;text-wrap:balance}
+.orn{width:min(320px,70vw);height:22px;display:block;margin:4px auto 0}
+.hero p{margin:10px 0 0;letter-spacing:.06em;color:var(--soft);font-size:16px}
+.ctl{position:relative;padding-bottom:16px!important;z-index:2;display:grid;justify-items:center;gap:10px;padding:0 12px;pointer-events:none}
+.ctl>*{pointer-events:auto}
+.hint{font-size:14px;color:var(--soft);pointer-events:none;text-align:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);backdrop-filter:blur(8px);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:none;font:600 15px "Josefin Sans",sans-serif;border:0;border-radius:999px;min-height:42px;padding:11px 16px 9px;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg button i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.seg button[aria-pressed=true]{background:var(--choc);color:#fff}
+.acts2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn.sm{min-height:44px;padding:12px 18px 10px;font-size:15px}
+.down{color:var(--gold);font-weight:600;text-decoration:none;padding:6px 10px;font-size:15px}
+#cv{cursor:grab}#cv:active{cursor:grabbing}#cv:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+.btn{font:600 16px "Josefin Sans",sans-serif;border:0;border-radius:999px;min-height:48px;padding:14px 26px 12px;cursor:pointer;
+background:var(--gold);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn:focus-visible,.seg button:focus-visible,.chip:focus-visible,.qty button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);scrollbar-width:none;max-width:1240px;margin:auto}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:600 15px "Josefin Sans",sans-serif;padding:11px 16px 9px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.chip.on{background:var(--choc);color:#fff;border-color:var(--choc)}
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px 18px;
+box-shadow:0 1px 0 var(--line),0 14px 30px -22px rgba(74,42,18,.45);
+opacity:0;transform:translateY(26px) scale(.98);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.cat.in{opacity:1;transform:none}
+.cat h2{margin:0;font-size:46px;line-height:1.05}
+.flav{margin:6px 0 12px;color:var(--soft);font-size:15px}
+.sub{margin:16px 0 4px;font-weight:700;font-size:14px;color:var(--gold)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.row .n{flex:1}
+.row .p{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px/1 "Josefin Sans";cursor:pointer;padding-top:3px}
+.qty button.add{background:var(--gold);border-color:var(--gold);color:#fff}
+.qty b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.qty b:empty,.qty b:empty~.rm,.qty .rm.hide{display:none}
+.note{font-size:14px;color:var(--soft);margin:22px 0 0;text-align:center}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;max-width:640px;margin:auto;background:var(--choc);color:#fff;border-radius:20px;
+padding:12px 12px 12px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);
+transform:translateY(140%);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bar.show{transform:none}.bar .t{flex:1;line-height:1.25}.bar small{opacity:.75;font-size:14px}.bar strong{font-size:20px;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(20,10,4,.5);display:none;align-items:end;justify-content:center}
+.sheet.open{display:flex}
+.panel{background:var(--card);color:var(--ink);width:min(640px,100%);border-radius:24px 24px 0 0;padding:24px 20px 28px;max-height:85svh;overflow:auto}
+.panel h3{margin:0 0 8px;font-size:40px}
+.panel pre{white-space:pre-wrap;font:15px/1.6 "Josefin Sans",sans-serif;background:var(--blush);padding:14px;border-radius:14px;margin:0 0 14px}
+.panel .acts{display:flex;gap:10px;flex-wrap:wrap}
+footer{text-align:center;padding:32px 16px 16px;color:var(--soft);font-size:15px}
+footer .script{font-size:44px;display:block;line-height:1}
+@media(max-width:600px){.cat h2{font-size:40px}.hero{min-height:max(700px,100svh)}}
+@media(prefers-reduced-motion:reduce){.cat{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="hero">
+    <div class="hero-txt">
+    <h1 class="script">Menu Maias</h1>
+    <svg class="orn" viewBox="0 0 320 22" aria-hidden="true"><path d="M0 11h110M210 11h110" stroke="currentColor" stroke-width="2" style="color:var(--gold)"/><path d="M110 11c12-12 26-12 30 0s-14 10-14 2 10-8 14-2c6 8 20 8 20-2 0 10 14 10 20 2 4-6 14-6 14 2s-18 10-14-2 18-12 30 0" fill="none" stroke="var(--gold)" stroke-width="2"/></svg>
+    <p>Confeitaria Maias · feito à mão, com carinho</p>
+  </div>
+  <div class="stage"><canvas id="cv" tabindex="0" aria-label="Cupcake 3D interativo: arraste ou use as setas para rodar"></canvas></div>
+  <div class="ctl">
+    <div class="hint">Arraste para rodar · toque na cereja ou na cobertura</div>
+    <div class="seg" role="group" aria-label="Escolha o sabor">
+      <button data-f="baunilha" aria-pressed="true"><i style="background:#e0b070"></i>Baunilha</button>
+      <button data-f="chocolate" aria-pressed="false"><i style="background:#4a2614"></i>Chocolate</button>
+      <button data-f="redvelvet" aria-pressed="false"><i style="background:#9a1c22"></i>Red Velvet</button>
+    </div>
+    <div class="acts2">
+      <button class="btn sm" id="peel">Tirar a forminha</button>
+      <button class="btn sm ghost" id="rain">Chuva de granulado</button>
+    </div>
+    <a class="down" href="#menu">Ver o menu ↓</a>
+  </div>
+</header>
+
+<nav><div class="chips" id="chips"></div></nav>
+
+<main id="menu">
+  <div class="grid" id="grid"></div>
+  <p class="note">Toque em + para montar o seu pedido. Preços em meticais (MT).</p>
+</main>
+
+<footer><span class="script">Confeitaria Maias</span>Encomendas por mensagem · obrigado pela preferência</footer>
+
+<div class="bar" id="bar" role="region" aria-label="Pedido">
+  <div class="t"><small id="bc">0 itens</small><br><strong id="bt">0 MT</strong></div>
+  <button class="btn" id="ver">Ver pedido</button>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <div class="panel">
+    <h3 class="script" id="sh">O seu pedido</h3>
+    <pre id="sum"></pre>
+    <div class="acts">
+      <button class="btn" id="cp">Copiar pedido</button>
+      <button class="btn ghost" id="clr">Limpar</button>
+      <button class="btn ghost" id="fc">Fechar</button>
+    </div>
+    <p class="note" id="msg" style="text-align:start"></p>
+  </div>
+</div>
+
+<script>
+{
+const M=[
+ {id:"cupcakes",n:"Cupcakes",f:"Massa de Chocolate · Orelhudos · Massa de Baunilha",g:[{i:[["4 unidades",250],["6 unidades",400],["12 unidades",600]]}]},
+ {id:"donuts",n:"Donuts Artesanais",g:[
+   {s:"Simples — chocolate preto / chocolate branco",i:[["4 unidades",280],["6 unidades",370],["12 unidades",600]]},
+   {s:"Gourmet — Oreo / Kit Kat / Lótus / morango / cookies",i:[["4 unidades",320],["6 unidades",450],["12 unidades",780]]}]},
+ {id:"bolos",n:"Bolos",f:"Chocolate Brigadeiro e Custarda · Red Velvet",g:[
+   {i:[["Pequeno",500],["Médio",850],["Grande",1400]]},
+   {s:"Especial",i:[["Bolo de Brigadeiro Tradicional (tigela de alumínio)",200]]}]},
+ {id:"folhada",n:"Bolo de Massa Folhada",g:[{i:[["Pequeno",500],["Grande",900]]}]},
+ {id:"cinnamon",n:"Cinnamon Rolls",g:[{i:[["4 unidades",300],["6 unidades",500]]}]},
+ {id:"cookies",n:"Biscoitos & Cookies",f:"Sabores: Tradicional · Red Velvet. Recheios: Oreo, Kit Kat, red velvet, morango, brigadeiro, coco, chocolate branco e preto",g:[
+   {i:[["Meia dúzia (bolachinhas)",250],["Cookies normais (10)",450],["Cookies recheados (10)",600]]}]},
+ {id:"palmiers",n:"Palmiers",g:[{i:[["Unidade",70]]}]},
+ {id:"gelados",n:"Gelados Gourmet",f:"Nutella · Chocolate Negro · Maracujá · Oreo · Morango · Kit Kat",g:[{i:[["5 unidades",null]]}]}
+];
+const fmt=v=>v==null?"Sob consulta":v.toLocaleString("pt-PT").replace(/\s/g,".")+" MT";
+const items=[];
+document.getElementById("chips").innerHTML=M.map((c,k)=>`<a class="chip${k?"":" on"}" href="#${c.id}" data-c="${c.id}">${c.n}</a>`).join("");
+document.getElementById("grid").innerHTML=M.map(c=>`<section class="cat" id="${c.id}"><h2 class="script">${c.n}</h2>${c.f?`<p class="flav">${c.f}</p>`:""}${
+ c.g.map(g=>(g.s?`<p class="sub">${g.s}</p>`:"")+g.i.map(([n,p])=>{const k=items.length;items.push({c:c.n,s:g.s,n,p,q:0});
+ return `<div class="row"><span class="n">${n}</span><span class="p">${fmt(p)}</span><span class="qty"><button class="rm hide" data-k="${k}" data-d="-1" aria-label="Remover ${n}">−</button><b id="q${k}"></b><button class="add" data-k="${k}" data-d="1" aria-label="Adicionar ${c.n}, ${n}">+</button></span></div>`}).join("")).join("")}</section>`).join("");
+
+let saved={};try{saved=JSON.parse(localStorage.getItem("maias-pedido")||"{}")}catch(e){}
+items.forEach((it,k)=>{if(saved[k])it.q=saved[k]});
+const bar=document.getElementById("bar");
+function sync(){
+  let n=0,t=0,store={};
+  items.forEach((it,k)=>{const b=document.getElementById("q"+k);b.textContent=it.q||"";b.previousElementSibling.classList.toggle("hide",!it.q);
+    if(it.q){n+=it.q;t+=(it.p||0)*it.q;store[k]=it.q}});
+  try{localStorage.setItem("maias-pedido",JSON.stringify(store))}catch(e){}
+  document.getElementById("bc").textContent=n+(n==1?" item":" itens")+(items.some(i=>i.q&&i.p==null)?" · inclui itens sob consulta":"");
+  document.getElementById("bt").textContent=fmt(t);bar.classList.toggle("show",n>0);
+  return {n,t};
+}
+document.getElementById("grid").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;
+  const it=items[b.dataset.k];it.q=Math.max(0,it.q+ +b.dataset.d);sync();
+  if(b.dataset.d==="1"&&window.spin)window.spin()});
+const sheet=document.getElementById("sheet"),msg=document.getElementById("msg");
+function summary(){const {t}=sync();return "Olá Confeitaria Maias! Gostaria de encomendar:\n\n"+items.filter(i=>i.q).map(i=>`• ${i.q}× ${i.c}${i.s?" ("+i.s.split(" — ")[0]+")":""} — ${i.n} · ${fmt(i.p==null?null:i.p*i.q)}`).join("\n")+`\n\nTotal: ${fmt(t)}`}
+document.getElementById("ver").onclick=()=>{document.getElementById("sum").textContent=summary();msg.textContent="";sheet.classList.add("open")};
+document.getElementById("fc").onclick=()=>sheet.classList.remove("open");
+sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")sheet.classList.remove("open")});
+document.getElementById("clr").onclick=()=>{items.forEach(i=>i.q=0);sync();sheet.classList.remove("open")};
+document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(summary());msg.textContent="Pedido copiado — cole-o na conversa com a confeitaria."}
+  catch(e){msg.textContent="Não foi possível copiar automaticamente. Selecione o texto acima e copie."}};
+sync();
+
+const cats=[...document.querySelectorAll(".cat")],chips=[...document.querySelectorAll(".chip")];
+const rev=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){e.target.style.transitionDelay=(i*70)+"ms";e.target.classList.add("in");rev.unobserve(e.target)}}),{threshold:.12});
+cats.forEach(c=>rev.observe(c));
+const bar2=document.getElementById("chips");let cur="";
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.target.id===cur)return;cur=e.target.id;
+  chips.forEach(c=>{const on=c.dataset.c===cur;c.classList.toggle("on",on);
+    if(on)bar2.scrollTo({left:c.offsetLeft-(bar2.clientWidth-c.offsetWidth)/2,behavior:"smooth"})})}),{rootMargin:"-45% 0px -50% 0px"});
+cats.forEach(c=>spy.observe(c));
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+const cv=document.getElementById("cv");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fine=matchMedia("(pointer: fine)").matches;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.55;
+const cam=new THREE.PerspectiveCamera(30,1,.1,100);
+
+/* luz de estúdio de fotografia de comida */
+scene.add(new THREE.HemisphereLight(0xfff4e6,0x5a3a22,.45));
+const key=new THREE.DirectionalLight(0xfff0dc,2.6);key.position.set(-3.5,6,4.5);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.02;
+Object.assign(key.shadow.camera,{left:-4.5,right:4.5,top:4.5,bottom:-4.5,near:1,far:20});scene.add(key);
+const rim=new THREE.DirectionalLight(0xffd9a8,1.8);rim.position.set(3,3,-5);scene.add(rim);
+const fill=new THREE.PointLight(0xffe2c4,6,12,2);fill.position.set(4,1,4);scene.add(fill);
+
+/* texturas procedurais */
+function canvasTex(w,h,draw,rep=[1,1],srgb=false){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const noiseTex=canvasTex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<im.data.length;i+=4){const v=110+Math.random()*145;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.35})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*5+1,0,7);g.fill()}},[3,3]);
+const crumbTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle="#e6e0da";g.fillRect(0,0,w,h);   // claro: a cor vem do sabor
+  for(let i=0;i<6000;i++){const l=Math.random();g.fillStyle=l<.55?`rgba(60,40,30,${Math.random()*.45})`:`rgba(255,250,240,${Math.random()*.5})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*3+.5,0,7);g.fill()}},[2,2],true);
+const paperTex=canvasTex(1024,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#d7a04a");gr.addColorStop(1,"#b07a2c");g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<2600;i++){g.strokeStyle=`rgba(${Math.random()<.5?"255,240,210":"90,55,15"},${Math.random()*.12})`;g.lineWidth=Math.random()*1.4;const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*30,y+(Math.random()-.5)*6);g.stroke()}
+  g.fillStyle="rgba(255,248,230,.85)";for(let x=0;x<w;x+=64)for(let y=26;y<h;y+=64){g.beginPath();g.arc(x+(y/64%2)*32+16,y,9,0,7);g.fill()}},[1,1],true);
+
+const cake=new THREE.Group();scene.add(cake);
+const tri=a=>Math.abs(((a*30/Math.PI)%2+2)%2-1);          // pregas em dente de serra
+const LH=1.2,LY=-.52,BOT=LY-LH/2;
+
+/* forminha com alvo de deformação (morph) = forminha aberta e espalmada no prato */
+const wg=new THREE.CylinderGeometry(1.02,.76,LH,240,14,true);
+const pa=wg.attributes.position,flat=new Float32Array(pa.count*3),col=new THREE.Color();
+const lc=new Float32Array(pa.count*3);
+for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);
+  const tr=tri(a),k=1+.05*(tr-.5)+.012*Math.sin(a*7+y*3),s=(y+LH/2)/LH;
+  const flare=1+Math.max(0,s-.85)*.25;pa.setX(i,Math.cos(a)*r*k*flare);pa.setZ(i,Math.sin(a)*r*k*flare);
+  const fr=(.76+s*LH*1.06)*(1+.03*(tr-.5));                   // raio quando aberta
+  flat[i*3]=Math.cos(a)*fr;flat[i*3+1]=-LH/2+.015+s*s*.09+.012*tr;flat[i*3+2]=Math.sin(a)*fr;
+  const ao=.72+.28*tr;lc[i*3]=lc[i*3+1]=lc[i*3+2]=ao}         // sombra falsa nos vales das pregas
+wg.setAttribute("color",new THREE.BufferAttribute(lc,3));
+wg.computeVertexNormals();
+const fg=wg.clone();fg.setAttribute("position",new THREE.BufferAttribute(flat,3));fg.computeVertexNormals();
+wg.morphAttributes.position=[fg.attributes.position];wg.morphAttributes.normal=[fg.attributes.normal];
+const paperMat=new THREE.MeshPhysicalMaterial({map:paperTex,vertexColors:true,roughness:.62,metalness:.05,sheen:.4,sheenColor:new THREE.Color(0xfff0d0),bumpMap:noiseTex,bumpScale:.4,side:THREE.DoubleSide});
+const liner=new THREE.Mesh(wg,paperMat);liner.position.y=LY;liner.castShadow=liner.receiveShadow=true;cake.add(liner);
+const bot=new THREE.Mesh(new THREE.CircleGeometry(.77,64),new THREE.MeshPhysicalMaterial({map:paperTex,roughness:.62,side:THREE.DoubleSide}));
+bot.rotation.x=-Math.PI/2;bot.position.y=BOT+.004;bot.receiveShadow=true;cake.add(bot);
+
+/* sabores */
+const FL={baunilha:{s:0xd6a25a,f:0xf7e8d2},chocolate:{s:0x4a2614,f:0x6e3f25},redvelvet:{s:0x9a1c22,f:0xfbf4ea}};
+const spongeMat=new THREE.MeshStandardMaterial({map:crumbTex,color:FL.baunilha.s,roughness:.95,bumpMap:noiseTex,bumpScale:2.5});
+const tS=new THREE.Color(FL.baunilha.s),tF=new THREE.Color(FL.baunilha.f);
+
+/* corpo do bolo dentro da forminha, com a marca das pregas */
+const bg=new THREE.CylinderGeometry(1.0,.75,LH,240,10,false);
+const bp=bg.attributes.position;
+for(let i=0;i<bp.count;i++){const x=bp.getX(i),z=bp.getZ(i),r=Math.hypot(x,z);if(r<.01)continue;const a=Math.atan2(z,x),k=.965+.045*(tri(a)-.5);bp.setX(i,x*k);bp.setZ(i,z*k)}
+bg.computeVertexNormals();
+const body=new THREE.Mesh(bg,spongeMat);body.position.y=LY;body.castShadow=body.receiveShadow=true;cake.add(body);
+
+/* cúpula de bolo */
+const sg0=new THREE.SphereGeometry(1.06,128,64,0,Math.PI*2,0,Math.PI/2);
+const sp=sg0.attributes.position,v=new THREE.Vector3();
+for(let i=0;i<sp.count;i++){v.fromBufferAttribute(sp,i);const n=.025*Math.sin(v.x*9+v.z*4)+.02*Math.sin(v.z*11-v.y*7)+.015*Math.sin((v.x+v.z)*17);v.multiplyScalar(1+n);sp.setXYZ(i,v.x,v.y,v.z)}
+sg0.computeVertexNormals();
+const sponge=new THREE.Mesh(sg0,spongeMat);sponge.scale.y=.42;sponge.position.y=.06;sponge.castShadow=sponge.receiveShadow=true;cake.add(sponge);
+
+/* parte de cima que abana (cobertura + decoração): pivô na base da cobertura */
+const PIV=.3,top=new THREE.Group(),inner=new THREE.Group();top.position.y=PIV;inner.position.y=-PIV;top.add(inner);cake.add(top);
+
+/* buttercream com bico pitanga + oclusão falsa nas estrias e por baixo de cada volta */
+const pts=[];const turns=2.75,N=320;
+for(let i=0;i<=N;i++){const t=i/N,a=t*turns*Math.PI*2,r=.82*Math.pow(1-t,.9)+.03,y=.33+Math.pow(t,.85)*1.15;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+const curve=new THREE.CatmullRomCurve3(pts);
+const TS=900,RS=96,tube=new THREE.TubeGeometry(curve,TS,1,RS,false);
+const tp=tube.attributes.position,c=new THREE.Vector3(),fc=new Float32Array(tp.count*3);
+const radAt=t=>.34*Math.pow(1-t,.8)+.05;
+for(let i=0;i<tp.count;i++){const seg=Math.floor(i/(RS+1))/TS,j=i%(RS+1),th=j/RS*Math.PI*2;
+  curve.getPointAt(Math.min(seg,1),c);let rad=radAt(seg);
+  if(seg>.97)rad*=Math.max(.05,(1-seg)/.03);if(seg<.03)rad*=.55+.45*(seg/.03);
+  const rv=Math.pow(Math.abs(Math.cos(th*4+seg*40)),3),ridge=1+.13*rv-.05;
+  v.fromBufferAttribute(tp,i).sub(c);const dy=v.y;v.multiplyScalar(rad*ridge).add(c);tp.setXYZ(i,v.x,v.y,v.z);
+  const ao=(.8+.2*rv)*(.72+.28*(dy*.5+.5));fc[i*3]=fc[i*3+1]=fc[i*3+2]=ao}
+tube.setAttribute("color",new THREE.BufferAttribute(fc,3));tube.computeVertexNormals();
+const frostMat=new THREE.MeshPhysicalMaterial({color:FL.baunilha.f,vertexColors:true,roughness:.48,bumpMap:noiseTex,bumpScale:.25,
+  sheen:1,sheenRoughness:.6,sheenColor:new THREE.Color(0xfff6e8),clearcoat:.25,clearcoatRoughness:.5});
+const frost=new THREE.Mesh(tube,frostMat);frost.castShadow=frost.receiveShadow=true;inner.add(frost);
+
+/* cereja com pé (grupo próprio para saltar) */
+const cherryG=new THREE.Group();cherryG.position.y=1.62;inner.add(cherryG);
+const cherry=new THREE.Mesh(new THREE.SphereGeometry(.2,48,32),new THREE.MeshPhysicalMaterial({color:0x8a0f14,roughness:.12,clearcoat:1,clearcoatRoughness:.05,sheen:.3,sheenColor:new THREE.Color(0xff6060)}));
+cherry.scale.set(1,.92,1);cherry.castShadow=true;cherryG.add(cherry);
+const stem=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.16,0),new THREE.Vector3(.04,.36,0),new THREE.Vector3(.16,.52,.02)]),24,.013,8),new THREE.MeshStandardMaterial({color:0x4a3a12,roughness:.7}));
+stem.castShadow=true;cherryG.add(stem);
+
+/* granulado e pérolas */
+const cols=[0xd9a441,0xfffaf0,0x4a2512,0xf1b9b4,0xb87a2a,0x8fc7a3];
+const sprMat=new THREE.MeshPhysicalMaterial({roughness:.35,clearcoat:.6});
+const sprGeo=new THREE.CapsuleGeometry(.018,.07,4,8);
+const SN=240,spr=new THREE.InstancedMesh(sprGeo,sprMat,SN);
+const pearls=new THREE.InstancedMesh(new THREE.SphereGeometry(.028,16,12),new THREE.MeshPhysicalMaterial({color:0xe8c27a,metalness:.9,roughness:.2}),40);
+const d=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
+function place(mesh,n,isSpr){for(let i=0;i<n;i++){let t,dir,tries=0;
+  do{t=.03+Math.random()*.9;dir=new THREE.Vector3().randomDirection();tries++}while(dir.y<.15&&tries<20);
+  curve.getPointAt(t,c);d.position.copy(c).addScaledVector(dir,radAt(t));d.quaternion.setFromUnitVectors(up,dir);d.scale.setScalar(1);
+  if(isSpr){d.rotateX(Math.PI/2);d.rotateY(Math.random()*6.28)}d.updateMatrix();mesh.setMatrixAt(i,d.matrix);
+  if(isSpr)mesh.setColorAt(i,col.setHex(cols[i%5]))}mesh.castShadow=true}
+place(spr,SN,true);place(pearls,40,false);inner.add(spr,pearls);
+
+/* prato de cerâmica */
+const PT=BOT-.005;
+const prof=[[0,PT-.08],[1.2,PT-.08],[1.26,PT-.05],[1.82,PT+.02],[1.98,PT+.1],[2.03,PT+.12],[1.99,PT+.125],[1.8,PT+.05],[1.3,PT],[0,PT]].map(([x,y])=>new THREE.Vector2(x,y));
+const plate=new THREE.Mesh(new THREE.LatheGeometry(prof,128),new THREE.MeshPhysicalMaterial({color:0xfbf8f3,roughness:.18,clearcoat:1,clearcoatRoughness:.08,side:THREE.FrontSide}));
+plate.castShadow=plate.receiveShadow=true;scene.add(plate);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.ShadowMaterial({opacity:.2}));
+ground.rotation.x=-Math.PI/2;ground.position.y=PT-.08;ground.receiveShadow=true;scene.add(ground);
+const ao=canvasTex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,"rgba(40,20,5,.45)");r.addColorStop(.7,"rgba(40,20,5,.1)");r.addColorStop(1,"rgba(40,20,5,0)");g.fillStyle=r;g.fillRect(0,0,w,h)});
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(4.8,4.8),new THREE.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}));
+contact.rotation.x=-Math.PI/2;contact.position.y=PT-.078;scene.add(contact);
+
+/* mapa de alturas para o granulado que cai (onde ele pousa) */
+const HB=90,HR=1.8,H=new Float32Array(HB).fill(PT+.005);
+const hset=(r,y)=>{const b=Math.min(HB-1,Math.floor(r/HR*HB));if(y>H[b])H[b]=y};
+for(let i=0;i<tp.count;i++)hset(Math.hypot(tp.getX(i),tp.getZ(i)),tp.getY(i));
+for(let r=0;r<1.06;r+=.005)hset(r,.06+.42*Math.sqrt(1.06**2-r*r));
+for(let r=0;r<.2;r+=.005)hset(r,1.62+Math.sqrt(.04-r*r)*.92);
+for(let b=1;b<HB;b++)if(b*HR/HB<1.82&&H[b]<PT+.005)H[b]=PT+.005;
+const Hs=H.map((y,b)=>Math.max(y,H[b-1]??y,H[b+1]??y));
+const hAt=r=>r>=HR?PT-.08:Hs[Math.floor(r/HR*HB)];
+
+/* chuva de granulado */
+const RN=220,rain=new THREE.InstancedMesh(sprGeo,sprMat,RN);rain.frustumCulled=false;inner.add(rain);
+const P=[];for(let i=0;i<RN;i++){P.push({p:new THREE.Vector3(0,-50,0),v:new THREE.Vector3(),q:new THREE.Euler(),w:new THREE.Vector3(),on:false});rain.setColorAt(i,col.setHex(cols[(i*7)%cols.length]))}
+let rainT=0;
+function startRain(){rainT=0;P.forEach((o,i)=>{const r=Math.sqrt(Math.random())*1.7,a=Math.random()*6.28;
+  o.p.set(Math.cos(a)*r,3.2+Math.random()*2.5+i*.012,Math.sin(a)*r);o.v.set((Math.random()-.5)*.3,-Math.random(),(Math.random()-.5)*.3);
+  o.q.set(Math.random()*6,Math.random()*6,Math.random()*6);o.w.set(Math.random()*8-4,Math.random()*8-4,Math.random()*8-4);o.on=true})}
+function stepRain(dt){for(let i=0;i<RN;i++){const o=P[i];
+  if(o.on){o.v.y-=6.5*dt;o.p.addScaledVector(o.v,dt);o.q.x+=o.w.x*dt;o.q.y+=o.w.y*dt;o.q.z+=o.w.z*dt;
+    const r=Math.hypot(o.p.x,o.p.z),h=hAt(r)+.018;
+    if(o.p.y<=h){o.p.y=h;
+      if(h>PT+.05||Math.abs(o.v.y)<.6){o.on=false;o.q.x=Math.PI/2;o.q.z=Math.random()*6}  // cola na cobertura ou assenta no prato
+      else{o.v.y*=-.32;o.v.x*=.6;o.v.z*=.6;o.w.multiplyScalar(.5)}}}
+  d.position.copy(o.p);d.rotation.copy(o.q);d.scale.setScalar(1);d.updateMatrix();rain.setMatrixAt(i,d.matrix)}
+  rain.instanceMatrix.needsUpdate=true}
+stepRain(0);
+
+/* câmara */
+function size(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+  const t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),dist=Math.max(3.9/2/t,4.6/2/(t*cam.aspect))+.5;
+  cam.position.set(0,.45+dist*.2,dist);cam.lookAt(0,.42,0);cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+
+/* estado das interações */
+let yawV=0,boost=0,drag=null,down=null,peel=0,peelT=0,sq=0,sqV=0,chY=0,chV=0,chSpin=0;
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(e){const b=cv.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ndc,cam);
+  const hit=ray.intersectObjects([cherry,stem,frost,sponge,body,liner],false)[0];return hit?.object}
+const jiggle=(f=3)=>{sqV+=f};
+const jump=()=>{if(chY<.02){chV=4.2;chSpin=8}};
+const peelBtn=document.getElementById("peel");
+function setPeel(on){peelT=on?1:0;peelBtn.textContent=on?"Pôr a forminha":"Tirar a forminha"}
+peelBtn.onclick=()=>setPeel(!peelT);
+document.getElementById("rain").onclick=()=>{startRain();if(reduce)for(let k=0;k<400;k++)stepRain(1/60)};
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const f=FL[b.dataset.f];tS.setHex(f.s);tF.setHex(f.f);jiggle(2)});
+
+cv.addEventListener("pointerdown",e=>{drag=e.clientX;down={x:e.clientX,y:e.clientY}});
+const stop=e=>{if(down&&e.type==="pointerup"&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8){
+    const o=pick(e);if(o===cherry||o===stem)jump();else if(o===frost||o===sponge)jiggle();else if(o===liner||o===body)setPeel(!peelT)}
+  drag=null;down=null};
+addEventListener("pointerup",stop);addEventListener("pointercancel",stop);
+cv.addEventListener("pointermove",e=>{if(drag!==null){yawV=(e.clientX-drag)*.005;drag=e.clientX}
+  else if(fine){const o=pick(e);cv.style.cursor=o?"pointer":"grab"}},{passive:true});
+cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")yawV=-.08;else if(e.key==="ArrowRight")yawV=.08;else if(e.key===" "||e.key==="Enter"){e.preventDefault();jump()}});
+window.spin=()=>{boost=4;jiggle(2.5)};
+
+const timer=new THREE.Timer();timer.connect(document);
+let shown=true;new IntersectionObserver(([e])=>shown=e.isIntersecting).observe(cv);
+cake.rotation.y=.5;
+renderer.setAnimationLoop(()=>{
+  timer.update();const dt=Math.min(timer.getDelta(),.05);
+  if(!shown)return;
+  const m=reduce?1:dt;
+  // sabor: transição suave de cor
+  spongeMat.color.lerp(tS,Math.min(1,m*5));frostMat.color.lerp(tF,Math.min(1,m*5));
+  // forminha: abre/fecha com aceleração suave
+  peel+=(peelT-peel)*Math.min(1,m*3.2);liner.morphTargetInfluences[0]=peel*peel*(3-2*peel);
+  if(!reduce){
+    boost*=Math.pow(.05,dt);yawV*=Math.pow(.04,dt);
+    cake.rotation.y+=dt*(.22+boost)+yawV;
+    // mola da cobertura (squash & stretch)
+    sqV+=(-90*sq-7*sqV)*dt;sq+=sqV*dt;top.scale.set(1+sq*.06,1-sq*.1,1+sq*.06);
+    // salto da cereja
+    if(chV||chY>0){chV-=14*dt;chY+=chV*dt;if(chY<0){chY=0;chV=Math.abs(chV)>1.2?-chV*.35:0;if(chV)jiggle(1)}}
+    chSpin*=Math.pow(.2,dt);cherryG.position.y=1.62+chY;cherryG.rotation.y+=chSpin*dt;cherryG.rotation.z=Math.sin(chY*6)*.15*Math.min(1,chY*4);
+    if(P[0].p.y>-40)stepRain(dt);
+  }
+  renderer.render(scene,cam);
+});
+</script>
+</body>
+</html>
